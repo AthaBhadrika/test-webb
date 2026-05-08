@@ -1,0 +1,1119 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ditzzx | Image Tools</title>
+
+  <meta name="description" content="Kumpulan tools pengolah gambar buatan Ditzzx — HD Upscale, Remove Background, dan Watermark Remover." />
+  <meta name="keywords" content="ditzzx, image tools, upscale, remove background, watermark remover, ai image editor" />
+  <meta name="author" content="Ditzzx" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ditzzx.my.id/image-tools" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ditzzx.my.id/image-tools" />
+  <meta property="og:title" content="Ditzzx | Image Tools" />
+  <meta property="og:description" content="Kumpulan tools pengolah gambar — HD Upscale, Remove Background, Watermark Remover." />
+  <meta property="og:site_name" content="Ditzzx Tools" />
+
+  <link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/Ditzzx-vibecoder/Assets@main/Image/1776521399452.png" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Syne:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --fg: #ffffff;
+      --fg-dim: rgba(255,255,255,0.30);
+      --fg-mid: rgba(255,255,255,0.60);
+      --grid: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.18);
+      --accent: #ffffff;
+      --card-hover: rgba(255,255,255,0.025);
+      --success: #4ade80;
+      --error: #f87171;
+      --warn: #facc15;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Syne', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,255,255,0.03) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 80% at 50% 0%, transparent 50%, #080808 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 48px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8,8,8,0.75);
+    }
+
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--fg);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--fg-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.2s;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--fg);
+      transition: width 0.25s ease;
+    }
+
+    .nav-links a:hover { color: var(--fg); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: var(--fg); }
+    .nav-links a.active::after { width: 100%; }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .status-dot {
+      width: 6px; height: 6px;
+      background: #4ade80;
+      border-radius: 50%;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 4px rgba(74,222,128,0); }
+    }
+
+    /* ── HAMBURGER ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px; height: 1px;
+      background: var(--fg-mid);
+      transition: all 0.3s ease;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 65px; left: 0; right: 0;
+      background: rgba(8,8,8,0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      z-index: 99;
+      padding: 32px 24px;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu a {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: var(--fg-mid);
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .mobile-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.08);
+      margin: 4px 0;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      position: relative;
+      z-index: 1;
+      padding: 140px 48px 80px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease forwards 0.2s;
+    }
+
+    .page-title {
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.35s;
+    }
+
+    .page-title span {
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+    }
+
+    .page-desc {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--fg-mid);
+      line-height: 1.9;
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards 0.5s;
+    }
+
+    /* ── TOOLS TABS ── */
+    .tools-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      background: none;
+      border: 1px solid var(--border);
+      padding: 20px 32px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex: 1 1 0;
+      text-align: center;
+      box-sizing: border-box;
+      margin-right: -1px;
+      margin-bottom: 0;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--fg-mid); }
+
+    .tab-btn.active {
+      color: var(--fg);
+      border-color: rgba(255,255,255,0.18);
+      border-bottom-color: var(--fg);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* ── TOOL PANELS ── */
+    .tool-panel {
+      display: none;
+      position: relative;
+      z-index: 1;
+      padding: 64px 48px;
+      min-height: 60vh;
+    }
+
+    .tool-panel.active { display: block; }
+
+    .panel-inner {
+      max-width: 720px;
+    }
+
+    .panel-title {
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 300;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 40px;
+    }
+
+    /* ── DROP ZONE ── */
+    .drop-zone {
+      border: 1px dashed var(--border-hover);
+      padding: 56px 40px;
+      text-align: center;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      position: relative;
+      background: transparent;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon {
+      font-family: 'DM Mono', monospace;
+      font-size: 28px;
+      color: var(--fg-dim);
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .drop-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--fg-dim);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1.8;
+    }
+
+    .drop-text span {
+      display: block;
+      font-size: 9px;
+      margin-top: 6px;
+      opacity: 0.6;
+    }
+
+    /* ── PREVIEW ── */
+    .preview-wrap {
+      display: none;
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-wrap.show { display: block; }
+
+    .preview-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-img {
+      display: block;
+      max-width: 100%;
+      max-height: 320px;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    .preview-clear {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .preview-clear:hover { color: var(--error); }
+
+    /* ── CONTROLS ── */
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+    }
+
+    .field-input {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .field-input:focus { border-color: var(--border-hover); }
+    .field-input::placeholder { color: var(--fg-dim); }
+
+    .scale-group {
+      display: flex;
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .scale-btn {
+      flex: 1;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--fg-dim);
+      background: var(--bg);
+      border: none;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .scale-btn:hover { color: var(--fg); background: rgba(255,255,255,0.04); }
+    .scale-btn.active { color: var(--bg); background: var(--fg); }
+
+    /* ── SUBMIT BTN ── */
+    .submit-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--fg);
+      border: 1px solid var(--fg);
+      padding: 15px 32px;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover { background: rgba(255,255,255,0.88); }
+    .submit-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── STATUS / PROGRESS ── */
+    .status-bar {
+      display: none;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .status-bar.show { display: block; }
+
+    .status-inner {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-spinner {
+      width: 14px; height: 14px;
+      border: 1px solid var(--border-hover);
+      border-top-color: var(--fg);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-mid);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── RESULT ── */
+    .result-wrap {
+      display: none;
+      margin-top: 24px;
+      border: 1px solid rgba(74,222,128,0.2);
+    }
+
+    .result-wrap.show { display: block; }
+
+    .result-header {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      color: var(--success);
+      text-transform: uppercase;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(74,222,128,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .result-img {
+      display: block;
+      max-width: 100%;
+      max-height: 400px;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    .result-actions {
+      padding: 16px;
+      border-top: 1px solid rgba(74,222,128,0.1);
+      display: flex;
+      gap: 8px;
+    }
+
+    .dl-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--success);
+      border: none;
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dl-btn:hover { opacity: 0.85; }
+
+    /* ── ERROR ── */
+    .error-wrap {
+      display: none;
+      margin-top: 16px;
+      border: 1px solid rgba(248,113,113,0.25);
+      padding: 14px 18px;
+    }
+
+    .error-wrap.show { display: block; }
+
+    .error-text {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--error);
+      letter-spacing: 0.1em;
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 48px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .footer-left, .footer-right {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .footer-right { text-align: right; }
+
+    .footer-center {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-center a {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--fg-dim);
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .footer-center a:hover { color: var(--fg); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      nav { padding: 18px 24px; }
+      .nav-links, .nav-status { display: none; }
+      .hamburger { display: flex; }
+
+      .page-header { padding: 110px 24px 60px; }
+      .tab-btn { padding: 12px 4px; font-size: 7px; flex: 1 1 0; }
+      .tool-panel { padding: 40px 24px; }
+
+      footer {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 32px 24px;
+        text-align: center;
+      }
+
+      .footer-right { text-align: center; }
+      .footer-center { justify-content: center; }
+
+      .result-actions { flex-direction: column; }
+    }
+  </style>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="./index.html" class="nav-logo">Ditzzx</a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="./index.html#about">About</a></li>
+        <li><a href="./index.html#tools">Tools</a></li>
+        <li><a href="./image-tools.html" class="active">Image Tools</a></li>
+        <li><a href="./developer.html">Developer</a></li>
+      </ul>
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span>Available</span>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="./index.html#about" class="mobile-link">About</a>
+    <a href="./index.html#tools" class="mobile-link">Tools</a>
+    <div class="mobile-divider"></div>
+    <a href="./downloader.html" class="mobile-link">Downloader</a>
+    <a href="./generator.html" class="mobile-link">Generator</a>
+    <a href="./image-tools.html" class="mobile-link">Image Tools</a>
+    <a href="./deployer.html" class="mobile-link">Deployer</a>
+    <div class="mobile-divider"></div>
+    <a href="./developer.html" class="mobile-link">Developer</a>
+  </div>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <p class="page-label">// 03 — Image Tools</p>
+    <h1 class="page-title">Image <span>Processor</span></h1>
+    <p class="page-desc">Tools pengolah gambar bertenaga AI — upscale resolusi, hapus background, buang watermark, sampai edit gambar pakai teks.</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tools-nav">
+    <button class="tab-btn active" data-tab="upscale">HD Upscale</button>
+    <button class="tab-btn" data-tab="removebg">Remove BG</button>
+    <button class="tab-btn" data-tab="watermark">Watermark Remover</button>
+
+  </div>
+
+  <!-- ── PANEL: HD UPSCALE ── -->
+  <div class="tool-panel active" id="panel-upscale">
+    <div class="panel-inner">
+      <h2 class="panel-title">HD Upscale</h2>
+      <p class="panel-subtitle">Tingkatkan resolusi gambar 2x atau 4x · Powered by iloveimg.com</p>
+
+      <div class="drop-zone" id="dz-upscale">
+        <input type="file" id="file-upscale" accept="image/*" />
+        <span class="drop-icon">⬆</span>
+        <p class="drop-text">
+          Drop gambar di sini atau klik untuk pilih
+          <span>JPG, PNG, WEBP · Maks 10MB</span>
+        </p>
+      </div>
+
+      <div class="preview-wrap" id="prev-upscale">
+        <div class="preview-label">
+          <span>Preview</span>
+          <button class="preview-clear" data-clear="upscale">✕ Hapus</button>
+        </div>
+        <img class="preview-img" id="previmg-upscale" src="" alt="preview" />
+      </div>
+
+      <div class="controls">
+        <div class="field-group">
+          <label class="field-label">Scale Factor</label>
+          <div class="scale-group">
+            <button class="scale-btn active" data-scale="2">2× Upscale</button>
+            <button class="scale-btn" data-scale="4">4× Upscale</button>
+          </div>
+        </div>
+        <button class="submit-btn" id="btn-upscale" disabled>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M3 5l3-4 3 4M2 10h8" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          Proses Upscale
+        </button>
+      </div>
+
+      <div class="status-bar" id="status-upscale">
+        <div class="status-inner">
+          <div class="status-spinner"></div>
+          <span class="status-text">Sedang memproses, mohon tunggu...</span>
+        </div>
+      </div>
+
+      <div class="error-wrap" id="err-upscale">
+        <p class="error-text" id="errmsg-upscale"></p>
+      </div>
+
+      <div class="result-wrap" id="result-upscale">
+        <div class="result-header">
+          <span>✓ Berhasil diupscale</span>
+        </div>
+        <img class="result-img" id="resimg-upscale" src="" alt="result" />
+        <div class="result-actions">
+          <a class="dl-btn" id="dl-upscale" href="#" download="upscaled.png">
+            ↓ Download Gambar
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PANEL: REMOVE BG ── -->
+  <div class="tool-panel" id="panel-removebg">
+    <div class="panel-inner">
+      <h2 class="panel-title">Remove Background</h2>
+      <p class="panel-subtitle">Hapus background gambar secara otomatis · Powered by iloveimg.com</p>
+
+      <div class="drop-zone" id="dz-removebg">
+        <input type="file" id="file-removebg" accept="image/*" />
+        <span class="drop-icon">✂</span>
+        <p class="drop-text">
+          Drop gambar di sini atau klik untuk pilih
+          <span>JPG, PNG, WEBP · Maks 10MB</span>
+        </p>
+      </div>
+
+      <div class="preview-wrap" id="prev-removebg">
+        <div class="preview-label">
+          <span>Preview</span>
+          <button class="preview-clear" data-clear="removebg">✕ Hapus</button>
+        </div>
+        <img class="preview-img" id="previmg-removebg" src="" alt="preview" />
+      </div>
+
+      <div class="controls">
+        <button class="submit-btn" id="btn-removebg" disabled>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M3 5l3-4 3 4M2 10h8" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          Hapus Background
+        </button>
+      </div>
+
+      <div class="status-bar" id="status-removebg">
+        <div class="status-inner">
+          <div class="status-spinner"></div>
+          <span class="status-text">Sedang menghapus background...</span>
+        </div>
+      </div>
+
+      <div class="error-wrap" id="err-removebg">
+        <p class="error-text" id="errmsg-removebg"></p>
+      </div>
+
+      <div class="result-wrap" id="result-removebg">
+        <div class="result-header">
+          <span>✓ Background berhasil dihapus</span>
+        </div>
+        <img class="result-img" id="resimg-removebg" src="" alt="result" />
+        <div class="result-actions">
+          <a class="dl-btn" id="dl-removebg" href="#" download="removed-bg.png">
+            ↓ Download PNG Transparan
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PANEL: WATERMARK ── -->
+  <div class="tool-panel" id="panel-watermark">
+    <div class="panel-inner">
+      <h2 class="panel-title">Watermark Remover</h2>
+      <p class="panel-subtitle">Hapus watermark dari gambar secara otomatis · Powered by ezremove.ai</p>
+
+      <div class="drop-zone" id="dz-watermark">
+        <input type="file" id="file-watermark" accept="image/*" />
+        <span class="drop-icon">◈</span>
+        <p class="drop-text">
+          Drop gambar di sini atau klik untuk pilih
+          <span>JPG, PNG, WEBP · Maks 10MB</span>
+        </p>
+      </div>
+
+      <div class="preview-wrap" id="prev-watermark">
+        <div class="preview-label">
+          <span>Preview</span>
+          <button class="preview-clear" data-clear="watermark">✕ Hapus</button>
+        </div>
+        <img class="preview-img" id="previmg-watermark" src="" alt="preview" />
+      </div>
+
+      <div class="controls">
+        <button class="submit-btn" id="btn-watermark" disabled>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M6 1v7M3 5l3-4 3 4M2 10h8" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+          Hapus Watermark
+        </button>
+      </div>
+
+      <div class="status-bar" id="status-watermark">
+        <div class="status-inner">
+          <div class="status-spinner"></div>
+          <span class="status-text">Sedang memproses, bisa makan waktu 30 detik...</span>
+        </div>
+      </div>
+
+      <div class="error-wrap" id="err-watermark">
+        <p class="error-text" id="errmsg-watermark"></p>
+      </div>
+
+      <div class="result-wrap" id="result-watermark">
+        <div class="result-header">
+          <span>✓ Watermark berhasil dihapus</span>
+        </div>
+        <img class="result-img" id="resimg-watermark" src="" alt="result" />
+        <div class="result-actions">
+          <a class="dl-btn" id="dl-watermark" href="#" download="watermark-removed.png">
+            ↓ Download Gambar
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PANEL: AI IMAGE EDITOR ── -->
+  <!-- Footer -->
+  <footer>
+    <p class="footer-left">© 2026 Ditzzx</p>
+    <div class="footer-center">
+      <a href="./index.html">Home</a>
+      <a href="./index.html#about">About</a>
+      <a href="./index.html#tools">Tools</a>
+    </div>
+    <p class="footer-right">Precision in every pixel</p>
+  </footer>
+
+  <script>
+    // ── HAMBURGER ──
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      mobileMenu.classList.toggle('open');
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => {
+        hamburger.classList.remove('open');
+        mobileMenu.classList.remove('open');
+      });
+    });
+
+    // ── TABS ──
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ── SCALE BUTTONS (upscale) ──
+    let selectedScale = 2;
+    document.querySelectorAll('.scale-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedScale = parseInt(btn.dataset.scale);
+      });
+    });
+
+    // ── FILE HANDLING ──
+    const tools = ['upscale', 'removebg', 'watermark'];
+    const fileMap = {};
+
+    tools.forEach(id => {
+      const fileInput = document.getElementById('file-' + id);
+      const dz = document.getElementById('dz-' + id);
+      const prevWrap = document.getElementById('prev-' + id);
+      const prevImg = document.getElementById('previmg-' + id);
+      const btn = document.getElementById('btn-' + id);
+
+      fileInput.addEventListener('change', () => handleFile(id, fileInput.files[0]));
+
+      // Drag & Drop
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('drag-over');
+        const f = e.dataTransfer.files[0];
+        if (f && f.type.startsWith('image/')) handleFile(id, f);
+      });
+    });
+
+    function handleFile(id, file) {
+      if (!file) return;
+      fileMap[id] = file;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('previmg-' + id).src = e.target.result;
+        document.getElementById('prev-' + id).classList.add('show');
+        document.getElementById('btn-' + id).disabled = false;
+        // hide old results/errors
+        document.getElementById('result-' + id).classList.remove('show');
+        document.getElementById('err-' + id).classList.remove('show');
+        document.getElementById('status-' + id).classList.remove('show');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.querySelectorAll('.preview-clear').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.clear;
+        fileMap[id] = null;
+        document.getElementById('prev-' + id).classList.remove('show');
+        document.getElementById('btn-' + id).disabled = true;
+        document.getElementById('file-' + id).value = '';
+        document.getElementById('result-' + id).classList.remove('show');
+        document.getElementById('err-' + id).classList.remove('show');
+      });
+    });
+
+    // ── SHARED: show result image blob ──
+    function showResult(id, blob, filename) {
+      const url = URL.createObjectURL(blob);
+      document.getElementById('resimg-' + id).src = url;
+      const dlBtn = document.getElementById('dl-' + id);
+      dlBtn.href = url;
+      dlBtn.download = filename;
+      document.getElementById('result-' + id).classList.add('show');
+      document.getElementById('status-' + id).classList.remove('show');
+    }
+
+    function showError(id, msg) {
+      document.getElementById('errmsg-' + id).textContent = msg;
+      document.getElementById('err-' + id).classList.add('show');
+      document.getElementById('status-' + id).classList.remove('show');
+    }
+
+    function setLoading(id, loading) {
+      document.getElementById('btn-' + id).disabled = loading;
+      document.getElementById('status-' + id).classList.toggle('show', loading);
+      if (loading) {
+        document.getElementById('result-' + id).classList.remove('show');
+        document.getElementById('err-' + id).classList.remove('show');
+      }
+    }
+
+    // ── UPSCALE ──
+    document.getElementById('btn-upscale').addEventListener('click', async () => {
+      const file = fileMap['upscale'];
+      if (!file) return;
+      setLoading('upscale', true);
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        fd.append('scale', selectedScale);
+        const res = await fetch('/api/image/image?tool=upscale', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error || `Error ${res.status}`);
+        }
+        const blob = await res.blob();
+        showResult('upscale', blob, `upscaled_${selectedScale}x.png`);
+      } catch (e) {
+        showError('upscale', e.message);
+      } finally {
+        document.getElementById('btn-upscale').disabled = false;
+      }
+    });
+
+    // ── REMOVE BG ──
+    document.getElementById('btn-removebg').addEventListener('click', async () => {
+      const file = fileMap['removebg'];
+      if (!file) return;
+      setLoading('removebg', true);
+      try {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Gagal baca file'));
+          reader.readAsDataURL(file);
+        });
+        const fd = new FormData();
+        fd.append('image', base64);
+        fd.append('filename', file.name);
+        const res = await fetch('/api/image/image?tool=remove-bg', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error || `Error ${res.status}`);
+        }
+        const blob = await res.blob();
+        showResult('removebg', blob, 'removed-bg.png');
+      } catch (e) {
+        showError('removebg', e.message);
+      } finally {
+        document.getElementById('btn-removebg').disabled = false;
+      }
+    });
+
+    // ── WATERMARK REMOVE ──
+    document.getElementById('btn-watermark').addEventListener('click', async () => {
+      const file = fileMap['watermark'];
+      if (!file) return;
+      setLoading('watermark', true);
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        const res = await fetch('/api/image/image?tool=watermark', { method: 'POST', body: fd });
+        if (!res.ok) {
+          const j = await res.json().catch(() => ({}));
+          throw new Error(j.error || `Error ${res.status}`);
+        }
+        const blob = await res.blob();
+        showResult('watermark', blob, 'watermark-removed.png');
+      } catch (e) {
+        showError('watermark', e.message);
+      } finally {
+        document.getElementById('btn-watermark').disabled = false;
+      }
+    });
+
+
+
+    // ── NAV scroll tint ──
+    const navEl = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      navEl.style.borderBottomColor = window.scrollY > 20
+        ? 'rgba(255,255,255,0.1)'
+        : 'var(--border)';
+    });
+  </script>
+</body>
+</html>
